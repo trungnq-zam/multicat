@@ -186,7 +186,8 @@ multica.example.com {
         reverse_proxy 127.0.0.1:8080
     }
 
-    # WebSocket temps réel du navigateur : l'image web ne peut pas relayer les upgrades WS
+    # WebSocket temps réel du navigateur : routage direct vers le backend ; l'image web sait
+    # aussi relayer les upgrades WS, cela évite simplement un intermédiaire
     @ws path /ws /ws/* /collab
     handle @ws {
         reverse_proxy 127.0.0.1:8080 {
@@ -195,8 +196,8 @@ multica.example.com {
     }
 
     # WebSocket de connexion longue du daemon : les daemons se connectent à {server-url}/api/daemon/ws
-    # (et non /ws). Sans cette route, la négociation échoue et le daemon se rabat
-    # silencieusement sur le polling
+    # (et non /ws). Sans cette route, c'est l'image web qui relaie la négociation.
+    # Si la négociation échoue, le daemon se rabat silencieusement sur le polling
     handle /api/daemon/ws {
         reverse_proxy 127.0.0.1:8080 {
             flush_interval -1

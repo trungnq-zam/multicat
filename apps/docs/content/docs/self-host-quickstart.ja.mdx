@@ -186,7 +186,8 @@ multica.example.com {
         reverse_proxy 127.0.0.1:8080
     }
 
-    # ブラウザの realtime WebSocket。web イメージは WS アップグレードを proxy できないため backend へ直接
+    # ブラウザの realtime WebSocket。backend へ直接ルーティングする。
+    # web イメージも WS アップグレードを proxy できるが、直接つなげば中継を 1 つ省ける
     @ws path /ws /ws/* /collab
     handle @ws {
         reverse_proxy 127.0.0.1:8080 {
@@ -195,7 +196,8 @@ multica.example.com {
     }
 
     # デーモンの長時間接続: {server-url}/api/daemon/ws にダイヤルする（/ws ではない）。
-    # このルートがないとハンドシェイクが失敗し、デーモンは通知なくポーリングへフォールバックする
+    # このルートがない場合は web イメージがハンドシェイクを中継する。
+    # ハンドシェイクが失敗すると、デーモンは通知なくポーリングへフォールバックする
     handle /api/daemon/ws {
         reverse_proxy 127.0.0.1:8080 {
             flush_interval -1

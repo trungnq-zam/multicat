@@ -186,7 +186,8 @@ multica.example.com {
         reverse_proxy 127.0.0.1:8080
     }
 
-    # WebSocket em tempo real do navegador — a imagem web não faz proxy de upgrades WS
+    # WebSocket em tempo real do navegador — roteie direto para o backend; a imagem web
+    # também faz proxy de upgrades WS, isso só evita um salto extra
     @ws path /ws /ws/* /collab
     handle @ws {
         reverse_proxy 127.0.0.1:8080 {
@@ -195,8 +196,8 @@ multica.example.com {
     }
 
     # WebSocket de conexão persistente do daemon: daemons discam {server-url}/api/daemon/ws
-    # (não /ws). Sem essa rota, o handshake falha e o daemon recorre silenciosamente
-    # ao polling
+    # (não /ws). Sem essa rota, é a imagem web que encaminha o handshake.
+    # Se o handshake falhar, o daemon recorre silenciosamente ao polling
     handle /api/daemon/ws {
         reverse_proxy 127.0.0.1:8080 {
             flush_interval -1
